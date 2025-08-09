@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Raksha Bandhan</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background: rgb(253, 246, 227);
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  .background-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom right, rgba(255, 182, 193, 0.3), transparent);
+    z-index: 0;
+    pointer-events: none;
+  }
+  h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2em, 5vw, 3em);
+    color: brown;
+    text-shadow: rgba(255, 107, 157, 0.3) 0px 0px 20px;
+    animation: fadeSlide 1.2s ease forwards;
+    z-index: 1;
+  }
+  .subheading {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.5em, 4vw, 2em);
+    color: #d6336c;
+    margin-top: 0.2em;
+    opacity: 0;
+    transform: translateY(-10px);
+    animation: fadeSlide 1.2s ease forwards;
+    animation-delay: 0.6s;
+  }
+  @keyframes fadeSlide {
+    0% { opacity: 0; transform: translateY(-20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Envelope styling */
+  .envelope {
+    position: relative;
+    width: min(80vw, 320px);
+    height: min(55vw, 220px);
+    margin-top: 30px;
+    cursor: pointer;
+    filter: drop-shadow(rgba(255, 105, 180, 0.4) 0px 10px 30px);
+    animation: showEnvelope 1s ease forwards;
+    animation-delay: 1.5s;
+    opacity: 0;
+    transform: translateY(80px);
+    transition: all 1s ease-in-out;
+    z-index: 2;
+  }
+  @keyframes showEnvelope {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .base {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(145deg, #ffc0cb 0%, #ffb6c1 100%);
+    border: 2px solid rgba(255, 105, 180, 0.2);
+    border-radius: 8px;
+    position: relative;
+  }
+  .flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: linear-gradient(135deg, #ff9aa2 0%, #ff7f94 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transition: transform 1s ease;
+    z-index: 2;
+  }
+
+  /* Letter full-screen view */
+  .letter-page {
+    position: fixed;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    flex-direction: column;
+    z-index: 3;
+    transition: top 1s ease-in-out;
+  }
+  .letter-page.show {
+    top: 0;
+  }
+  .letter-content {
+    font-size: clamp(1em, 3vw, 1.3em);
+    text-align: center;
+    white-space: pre-wrap;
+    font-family: 'Dancing Script', cursive;
+    line-height: 1.5;
+  }
+
+  /* Sound button */
+  .sound-btn {
+    position: fixed;
+    top: 6px;
+    right: 6px;
+    z-index: 50;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(4px);
+    padding: 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(200,200,200,0.5);
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .sound-btn:hover {
+    background: rgba(255,255,255,0.9);
+  }
+
+  /* Heart floating effect */
+  .heart {
+    position: fixed;
+    bottom: 0;
+    font-size: 20px;
+    pointer-events: none;
+    animation: floatUp var(--duration) ease-in forwards;
+    z-index: 5;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    50% { transform: translateY(-60px) scale(1.2); opacity: 0.8; }
+    100% { transform: translateY(-120px) scale(0.8); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="background-gradient"></div>
+  
+  <button class="sound-btn" id="soundToggle">🔊</button>
+  
+  <h1>Happy Raksha Bandhan 🎉</h1>
+  <h2 class="subheading">To my Dearest Raah 💕</h2>
+  
+  <div class="envelope" id="envelope">
+    <div class="base"></div>
+    <div class="flap"></div>
+  </div>
+
+  <div class="letter-page" id="letterPage">
+    <div class="letter-content" id="letterText"></div>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="bgm.mp3" type="audio/mpeg">
+  </audio>
+
+<script>
+  const envelope = document.getElementById('envelope');
+  const flap = envelope.querySelector('.flap');
+  const letterPage = document.getElementById('letterPage');
+  const letterText = document.getElementById('letterText');
+  const soundToggle = document.getElementById('soundToggle');
+  const bgMusic = document.getElementById('bgMusic');
+  let isPlaying = false;
+
+  const message = `I just wanted to say... 💬
+
+You are not just my sister, you’re my best friend! 🥰
+
+Every moment with you is a beautiful memory 💖
+
+You’ve always been my biggest supporter ✨
+
+From childhood fights to adult laughs... we’ve come a long way 😄
+
+You’re the one I can share my secrets with 🤫💌
+
+No matter where life takes us, I’ll always have your back 💪
+
+Thanks for making my life brighter every single day ☀️
+
+I’m so lucky to have you as my sister 💕
+
+Happy Raksha Bandhan! 🎉
+
+This day is special because of YOU 🌸
+
+Sending you all the love, hugs, and blessings 💖🤗`;
+
+  envelope.addEventListener('click', () => {
+    flap.style.transform = "rotateX(180deg)";
+    
+    // Play music after envelope opens (user interaction)
+    if (!isPlaying) {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+      }).catch(e => {
+        console.log("Auto-play was prevented:", e);
+      });
+    }
+
+    setTimeout(() => {
+      letterPage.classList.add('show');
+      typeText(message);
+    }, 800);
+  });
+
+  function typeText(text) {
+    letterText.textContent = '';
+    let i = 0;
+    const typingInterval = setInterval(() => {
+      letterText.textContent = text.slice(0, i);
+      i++;
+      if (i > text.length) {
+        clearInterval(typingInterval);
+        startHearts(); // start hearts after typing finishes
+      }
+    }, 30);
+  }
+
+  function startHearts() {
+    const heartInterval = setInterval(() => {
+      createHeart();
+    }, 250);
+
+    setTimeout(() => clearInterval(heartInterval), 5000);
+  }
+
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = '❤️';
+    const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1'];
+    heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+    heart.style.left = Math.random() * window.innerWidth + 'px';
+    const size = 16 + Math.random() * 24;
+    heart.style.fontSize = size + 'px';
+    const duration = (2 + Math.random() * 2) + 's';
+    heart.style.setProperty('--duration', duration);
+    document.body.appendChild(heart);
+    setTimeout(() => { heart.remove(); }, parseFloat(duration) * 1000);
+  }
+
+  soundToggle.addEventListener('click', () => {
+    if (isPlaying) {
+      bgMusic.pause();
+    } else {
+      bgMusic.play();
+    }
+    isPlaying = !isPlaying;
+  });
+</script>
+</body>
+</html>
